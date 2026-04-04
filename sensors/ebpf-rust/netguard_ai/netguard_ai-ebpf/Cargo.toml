@@ -1,0 +1,17 @@
+[package]
+name = "netguard_ai-ebpf"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+netguard_ai-common = { path = "../netguard_ai-common" }
+
+aya-ebpf = { workspace = true }
+aya-log-ebpf = { workspace = true }
+
+[build-dependencies]
+which = { workspace = true }
+
+[[bin]]
+name = "netguard_ai"
+path = "src/main.rs"

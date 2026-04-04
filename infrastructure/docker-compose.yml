@@ -1,0 +1,40 @@
+services:
+  # The Analyst - Processing engine for log analysis
+  backend:
+    build: 
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: netguard-analyst
+    environment:
+      - GOOGLE_CLOUD_PROJECT=project-dd76bc6e-1c9e-4a9d-a11
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/keys/service-account.json
+      - REDIS_URL=redis://cache:6379/0
+    volumes:
+      - ../backend:/app
+      - ~/.config/gcloud:/root/.config/gcloud:ro # Mount local GCP credentials
+    depends_on:
+      - cache
+
+  # The Dashboard - User interface for reporting
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: netguard-dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      - BACKEND_URL=http://backend:8000
+    volumes:
+      - ../frontend:/app
+
+  # Task Queue - Managing batch prediction logs
+  cache:
+    image: redis:7-alpine
+    container_name: netguard-cache
+    ports:
+      - "6379:6379"
+
+networks:
+  default:
+    name: netguard-network
